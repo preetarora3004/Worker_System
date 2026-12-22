@@ -2,6 +2,12 @@
   "name": "@workspace/database",
   "module": "client.ts",
   "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/client.ts",
+      "types": "./generated/prisma/client.ts"
+    }
+  },
   "devDependencies": {
     "@types/bun": "latest",
     "@types/node": "^26.6.12",

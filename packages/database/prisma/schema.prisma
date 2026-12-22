@@ -1,13 +1,65 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+    provider = "prisma-client"
+    output   = "../generated/prisma"
 }
 
 datasource db {
-  provider = "postgresql"
+    provider = "postgresql"
+}
+
+enum JobStatus {
+    NOT_ASSIGNED
+    COMPLETED
+    FAILED
+    PENDING
+}
+
+enum WorkerStatus {
+    IDLE
+    BUSY
+}
+
+enum LockStatus {
+    OPENED
+    CLOSED
+}
+
+model Job {
+    id String @id @default(cuid())
+
+    name   String
+    status JobStatus @default(NOT_ASSIGNED)
+
+    worker   Worker @relation(fields: [workerId], references: [id])
+    workerId String
+
+    locks Lock[]
+
+    createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model Worker {
+    id String @id @default(cuid())
+
+    locks Lock[]
+    jobs  Job[]
+
+    status    WorkerStatus @default(IDLE)
+    updatedAt DateTime     @updatedAt @db.Timestamptz(3)
+}
+
+model Lock {
+    id String @id @default(cuid())
+
+    job   Job    @relation(fields: [jobId], references: [id])
+    jobId String
+
+    worker   Worker @relation(fields: [workerId], references: [id])
+    workerId String
+
+    status   LockStatus
+    isActive Boolean    @default(true)
+
+    createdAt DateTime @default(now()) @db.Timestamptz(3)
+    expiredAt DateTime @db.Timestamptz(3)
 }
